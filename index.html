@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THIEN MOD - TOOL MAKE FILE VIP</title>
+    <style>
+        /* CSS TÙY CHỈNH GIAO DIỆN SIÊU ĐẸP */
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        
+        body {
+            background-color: #050505;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: 
+                radial-gradient(circle at 50% 0%, #003311 0%, transparent 50%),
+                radial-gradient(circle at 50% 100%, #001a0d 0%, transparent 50%);
+        }
+
+        .main-container {
+            background: rgba(10, 15, 12, 0.85);
+            border: 1px solid #00ff88;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 420px;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.15), inset 0 0 20px rgba(0, 255, 136, 0.05);
+            position: relative;
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        /* Hiệu ứng viền sáng chạy quanh */
+        .main-container::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(45deg, #00ff88, transparent, #00ff88, transparent);
+            z-index: -1;
+            border-radius: 22px;
+            animation: glowing 4s linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes glowing {
+            0% { background-position: 0 0; }
+            50% { background-position: 400% 0; }
+            100% { background-position: 0 0; }
+        }
+
+        /* Header */
+        .header { text-align: center; margin-bottom: 25px; }
+        .logo-text { font-size: 32px; font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: 3px; text-shadow: 0 0 15px #00ff88; }
+        .logo-text span { color: #00ff88; }
+        .sub-text { font-size: 11px; color: #88aa99; letter-spacing: 1px; margin-top: 5px; }
+
+        /* Khung Upload */
+        .upload-box {
+            border: 2px dashed #224433;
+            background: rgba(0, 255, 136, 0.02);
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .upload-box:hover { border-color: #00ff88; background: rgba(0, 255, 136, 0.08); box-shadow: 0 0 20px rgba(0, 255, 136, 0.2); }
+        
+        .upload-icon {
+            width: 60px; height: 60px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            margin: 0 auto 15px auto;
+            color: #00ff88;
+            font-size: 24px;
+            transition: 0.3s;
+        }
+        .upload-box:hover .upload-icon { transform: scale(1.1); background: rgba(0, 255, 136, 0.2); }
+
+        .upload-title { font-size: 15px; font-weight: bold; margin-bottom: 5px; }
+        .upload-desc { font-size: 12px; color: #668877; }
+
+        /* Tùy chọn Target */
+        .section-title { font-size: 12px; color: #00ff88; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; font-weight: bold; display: flex; align-items: center;}
+        .section-title::after { content: ''; flex: 1; height: 1px; background: #224433; margin-left: 10px; }
+
+        .target-grid { display: flex; gap: 10px; margin-bottom: 20px; }
+        .target-btn {
+            flex: 1; padding: 12px; background: #0a0f0c; border: 1px solid #1a3a2a;
+            color: #88aa99; border-radius: 8px; font-size: 13px; font-weight: bold;
+            cursor: pointer; transition: 0.3s; text-align: center;
+        }
+        .target-btn:hover { background: #112217; color: #fff; }
+        .target-btn.active { border-color: #00ff88; color: #00ff88; background: rgba(0, 255, 136, 0.1); box-shadow: 0 0 10px rgba(0, 255, 136, 0.2); }
+
+        /* Character Preview */
+        .preview-area {
+            background: #070a08; border: 1px solid #1a3a2a; border-radius: 12px;
+            height: 150px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            position: relative; margin-bottom: 20px; overflow: hidden;
+        }
+        .crosshair {
+            width: 40px; height: 40px; border: 2px solid rgba(0, 255, 136, 0.3); border-radius: 50%;
+            position: absolute; animation: pulse 2s infinite; margin-bottom: 30px;
+        }
+        .crosshair::before, .crosshair::after { content: ''; position: absolute; background: rgba(0, 255, 136, 0.3); }
+        .crosshair::before { top: 50%; left: -10px; right: -10px; height: 2px; }
+        .crosshair::after { left: 50%; top: -10px; bottom: -10px; width: 2px; }
+        
+        @keyframes pulse { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.1); opacity: 0.4; } 100% { transform: scale(1); opacity: 0.8; } }
+        
+        .preview-text { color: #224433; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; margin-top: 40px; }
+        #fileInfo { color: #00ff88; font-size: 12px; margin-top: 10px; font-weight: bold; text-align: center; word-break: break-all; z-index: 10;}
+
+        /* Nút Make */
+        .btn-make {
+            width: 100%; padding: 16px; background: linear-gradient(90deg, #00ff88, #00cc66);
+            color: #000; border: none; border-radius: 10px; font-size: 16px; font-weight: 900;
+            text-transform: uppercase; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+        }
+        .btn-make:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 255, 136, 0.5); }
+        .btn-make:active { transform: translateY(0); }
+        .btn-make:disabled { background: #333; color: #666; box-shadow: none; cursor: not-allowed; transform: none; }
+
+        /* Footer */
+        .footer { text-align: center; margin-top: 20px; font-size: 10px; color: #446655; }
+        
+        input[type="file"] { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="header">
+        <div class="logo-text">THIEN <span>MOD</span></div>
+        <div class="sub-text">PREMIUM MAKE FILE TOOL</div>
+    </div>
+
+    <!-- Khung Upload File -->
+    <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        </div>
+        <div class="upload-title">Chọn file dữ liệu cần Make</div>
+        <div class="upload-desc">Hỗ trợ file .bin, .asset, .bytes</div>
+    </div>
+    <input type="file" id="fileInput" onchange="handleFileSelect(event)">
+
+    <!-- Chọn Target -->
+    <div class="section-title">TARGET ZONE</div>
+    <div class="target-grid">
+        <div class="target-btn active" onclick="selectTarget(this)">ĐẦU</div>
+        <div class="target-btn" onclick="selectTarget(this)">CỔ</div>
+        <div class="target-btn" onclick="selectTarget(this)">NGƯỜI</div>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview-area">
+        <div class="crosshair"></div>
+        <div class="preview-text">Character Preview</div>
+        <div id="fileInfo">Chưa nạp file</div>
+    </div>
+
+    <!-- Nút Bấm -->
+    <button class="btn-make" id="btnMake" onclick="makeFile()">MAKE FILE NOW</button>
+
+    <div class="footer">Powered by Thien Mod © 2026</div>
+</div>
+
+<script>
+    // ==========================================
+    // CẤU HÌNH PATCH
+    // ==========================================
+    const PATCH_ADDRESS = 0x7148; // Địa chỉ cần patch (Hex)
+    const PATCH_HEX = "31 69 74 EB 07 91 5A BC 0A 57 66 BB 1E 21 48 BA 2A C2 CF 3B EE A3 42 40 E8 B1 17 3D E3 99 7F 3F 72 1C C7 3F 72 1C C7 3F 72 1C C7 3F 10 00 00 00 62 6F 6E 65 5F 48 65 61 64 00 00 00 00 00 00 00 23 AA A6 B8 B2 F7 1F A4";
+
+    let currentFileBuffer = null;
+    let currentFileName = "";
+
+    // 1. Chọn Target
+    function selectTarget(element) {
+        document.querySelectorAll('.target-btn').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+    }
+
+    // 2. Xử lý Upload File
+    function handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        currentFileName = file.name;
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            currentFileBuffer = e.target.result;
+            document.getElementById('fileInfo').innerText = `Đã nạp: ${file.name} (${(file.size/1024).toFixed(2)} KB)`;
+            document.getElementById('fileInfo').style.color = '#00ff88';
+        };
+        
+        reader.readAsArrayBuffer(file); 
+    }
+
+    // 3. Xử lý Make File (Patch Byte)
+    function makeFile() {
+        if (!currentFileBuffer) {
+            alert("Vui lòng chọn file dữ liệu trước khi Make!");
+            return;
+        }
+
+        const btn = document.getElementById('btnMake');
+        btn.innerText = "ĐANG PATCH...";
+        btn.disabled = true;
+
+        setTimeout(() => {
+            try {
+                // Chuyển file gốc thành mảng byte
+                const fileBytes = new Uint8Array(currentFileBuffer);
+                
+                // Chuyển chuỗi Hex thành mảng byte
+                const patchHexStr = PATCH_HEX.replace(/\s+/g, ''); 
+                const patchBytes = new Uint8Array(patchHexStr.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+
+                // Kiểm tra xem địa chỉ patch có vượt quá file không
+                if (PATCH_ADDRESS + patchBytes.length > fileBytes.length) {
+                    throw new Error("Địa chỉ Patch vượt quá dung lượng file gốc!");
+                }
+
+                // Ghi đè bytes tại địa chỉ
+                for (let i = 0; i < patchBytes.length; i++) {
+                    fileBytes[PATCH_ADDRESS + i] = patchBytes[i];
+                }
+
+                // Tạo file mới và tự động tải xuống
+                const patchedBlob = new Blob([fileBytes], { type: 'application/octet-stream' });
+                const downloadUrl = URL.createObjectURL(patchedBlob);
+                
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = currentFileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(downloadUrl);
+
+                alert("✅ MAKE FILE THÀNH CÔNG!\nFile đã được tải xuống.");
+            } catch (error) {
+                alert("❌ LỖI: " + error.message);
+            } finally {
+                btn.innerText = "MAKE FILE NOW";
+                btn.disabled = false;
+            }
+        }, 1000); // Delay 1s tạo cảm giác đang xử lý
+    }
+</script>
+
+</body>
+</html>
